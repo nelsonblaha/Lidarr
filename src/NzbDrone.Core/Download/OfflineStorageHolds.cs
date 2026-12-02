@@ -42,7 +42,9 @@ namespace NzbDrone.Core.Download
 
         public static OfflineItem Item(Album album)
         {
-            return new OfflineItem(album?.Id ?? 0, album == null ? null : "musicbrainz:" + album.ForeignAlbumId, null, null);
+            return Guid.TryParseExact(album?.ForeignAlbumId, "D", out var group) && group != Guid.Empty
+                ? new OfflineItem(album.Id, "musicbrainz:" + group.ToString("D"), null, null)
+                : new OfflineItem(0, null, null, null);
         }
 
         public static IEnumerable<OfflineItem> Members(RemoteAlbum release)
