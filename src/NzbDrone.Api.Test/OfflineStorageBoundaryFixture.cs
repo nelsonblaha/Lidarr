@@ -46,7 +46,11 @@ namespace NzbDrone.Api.Test
             _data = new Mock<IConfigRepository>();
             _data.Setup(x => x.Get("offline_storage_holds_v1")).Returns(() => _saved == null ? null : new Config { Value = _saved });
             _data.Setup(x => x.Upsert("offline_storage_holds_v1", It.IsAny<string>()))
-                .Returns((string k, string v) => { _saved = v; return new Config { Value = v }; });
+                .Returns((string k, string v) =>
+                {
+                    _saved = v;
+                    return new Config { Value = v };
+                });
             _holds = new OfflineStorageHolds(_data.Object);
         }
 
@@ -57,7 +61,10 @@ namespace NzbDrone.Api.Test
             var online = new OfflineItem(15, "other", 1, 9);
             var covered = new OfflineItem(14, External, 2, 11);
             using (_holds.Admit(new[] { covered }, import))
+            {
                 Assert.That(_holds.Apply(Id, _arm), Is.False);
+            }
+
             Assert.That(_holds.Apply(Id, _arm), Is.True);
 
             var restarted = new OfflineStorageHolds(_data.Object);
@@ -122,7 +129,11 @@ namespace NzbDrone.Api.Test
         private class Broker : OfflineStorageController
         {
             internal static readonly byte[] Key = RandomNumberGenerator.GetBytes(32);
-            public Broker(OfflineStorageHolds holds, IAlbumService catalog) : base(holds, catalog) { }
+            public Broker(OfflineStorageHolds holds, IAlbumService catalog)
+                : base(holds, catalog)
+            {
+            }
+
             protected override byte[] SigningKey() => (byte[])Key.Clone();
         }
 
@@ -189,7 +200,9 @@ namespace NzbDrone.Api.Test
             public bool? Answer { get; set; }
             public int Queries { get; private set; }
             public Authority(IOptionsMonitor<AuthenticationSchemeOptions> options, IConfigFileProvider config)
-                : base(options, NullLoggerFactory.Instance, UrlEncoder.Default, config) { }
+                : base(options, NullLoggerFactory.Instance, UrlEncoder.Default, config)
+            {
+            }
 
             protected override Task<bool?> VerifySessionAsync(string token)
             {
@@ -216,7 +229,11 @@ namespace NzbDrone.Api.Test
             context.Request.Host = new HostString("lidarr.blaha.io");
             context.Request.Headers["Origin"] = origin;
             context.Request.Headers["Sec-Fetch-Site"] = site;
-            if (path.StartsWith("/signalr", StringComparison.Ordinal)) context.Request.Headers["Upgrade"] = "websocket";
+            if (path.StartsWith("/signalr", StringComparison.Ordinal))
+            {
+                context.Request.Headers["Upgrade"] = "websocket";
+            }
+
             await handler.InitializeAsync(new AuthenticationScheme("BlahaSession", null, typeof(Authority)), context);
             var result = await handler.AuthenticateAsync();
             Assert.That(result.Succeeded, Is.EqualTo(accepted));
@@ -245,7 +262,9 @@ namespace NzbDrone.Api.Test
             await handler.ChallengeAsync(new AuthenticationProperties());
             Assert.That(context.Response.StatusCode, Is.EqualTo(status));
             if (status == 302)
+            {
                 Assert.That(context.Response.Headers["Location"].ToString(), Is.EqualTo("https://blaha.io/auth/lidarr?return_path=%2Fseries%2Ftest"));
+            }
         }
 
         private class Reply : HttpMessageHandler
