@@ -548,7 +548,9 @@ class AlbumDetails extends Component {
           </div>
 
           <div className={styles.contentContainer}>
-            <OfflineStorage app="lidarr" itemId={id} externalId={`musicbrainz:${foreignAlbumId}`} />
+            <OfflineStorage app="lidarr" itemId={id}
+              externalId={`musicbrainz:${foreignAlbumId}`}
+            />
             {
               !isPopulated && !albumsError && !tracksError && !trackFilesError ?
                 <LoadingIndicator /> :
