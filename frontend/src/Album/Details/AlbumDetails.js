@@ -16,6 +16,7 @@ import Label from 'Components/Label';
 import IconButton from 'Components/Link/IconButton';
 import LoadingIndicator from 'Components/Loading/LoadingIndicator';
 import MonitorToggleButton from 'Components/MonitorToggleButton';
+import OfflineStorage from 'Components/OfflineStorage/OfflineStorage';
 import PageContent from 'Components/Page/PageContent';
 import PageContentBody from 'Components/Page/PageContentBody';
 import PageToolbar from 'Components/Page/Toolbar/PageToolbar';
@@ -547,6 +548,7 @@ class AlbumDetails extends Component {
           </div>
 
           <div className={styles.contentContainer}>
+            <OfflineStorage app="lidarr" itemId={id} externalId={`musicbrainz:${foreignAlbumId}`} />
             {
               !isPopulated && !albumsError && !tracksError && !trackFilesError ?
                 <LoadingIndicator /> :
