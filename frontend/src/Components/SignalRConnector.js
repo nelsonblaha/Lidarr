@@ -104,7 +104,7 @@ class SignalRConnector extends Component {
 
     this.connection = new signalR.HubConnectionBuilder()
       .configureLogging(new Logger(signalR.LogLevel.Information))
-      .withUrl(`${url}?access_token=${encodeURIComponent(window.Lidarr.apiKey)}`)
+      .withUrl(window.Lidarr.apiKey ? `${url}?access_token=${encodeURIComponent(window.Lidarr.apiKey)}` : url)
       .withAutomaticReconnect({
         nextRetryDelayInMilliseconds: (retryContext) => {
           if (retryContext.elapsedMilliseconds > 180000) {

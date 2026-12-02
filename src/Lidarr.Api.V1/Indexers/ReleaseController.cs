@@ -36,19 +36,23 @@ namespace Lidarr.Api.V1.Indexers
 
         private readonly ICached<RemoteAlbum> _remoteAlbumCache;
 
-        public ReleaseController(IAlbumService albumService,
-                             IArtistService artistService,
-                             IFetchAndParseRss rssFetcherAndParser,
-                             ISearchForReleases nzbSearchService,
-                             IMakeDownloadDecision downloadDecisionMaker,
-                             IPrioritizeDownloadDecision prioritizeDownloadDecision,
-                             IParsingService parsingService,
-                             IDownloadService downloadService,
-                             ICacheManager cacheManager,
-                             IQualityProfileService qualityProfileService,
-                             Logger logger)
+        private readonly OfflineStorageHolds _offlineHolds;
+
+        public ReleaseController(OfflineStorageHolds offlineHolds,
+                                 IAlbumService albumService,
+                                 IArtistService artistService,
+                                 IFetchAndParseRss rssFetcherAndParser,
+                                 ISearchForReleases nzbSearchService,
+                                 IMakeDownloadDecision downloadDecisionMaker,
+                                 IPrioritizeDownloadDecision prioritizeDownloadDecision,
+                                 IParsingService parsingService,
+                                 IDownloadService downloadService,
+                                 ICacheManager cacheManager,
+                                 IQualityProfileService qualityProfileService,
+                                 Logger logger)
             : base(qualityProfileService)
         {
+            _offlineHolds = offlineHolds;
             _albumService = albumService;
             _artistService = artistService;
             _rssFetcherAndParser = rssFetcherAndParser;
@@ -78,6 +82,10 @@ namespace Lidarr.Api.V1.Indexers
 
                 throw new NzbDroneClientException(HttpStatusCode.NotFound, "Couldn't find requested release in cache, try searching again");
             }
+
+            // Preserve the original parser coverage before any caller-supplied overrides.
+            using var originalLease = _offlineHolds.Admit(OfflineStorageHolds.Members(remoteAlbum));
+            remoteAlbum = remoteAlbum.CopyForGrab();
 
             try
             {

@@ -100,6 +100,10 @@ namespace Lidarr.Api.V1.Config
         {
             var resource = _configFileProvider.ToResource(_configService);
             resource.Id = 1;
+            if (User.Identity?.AuthenticationType == "BlahaSession")
+            {
+                resource.ApiKey = string.Empty;
+            }
 
             var user = _userService.FindUser();
 
@@ -116,6 +120,11 @@ namespace Lidarr.Api.V1.Config
             var dictionary = resource.GetType()
                                      .GetProperties(BindingFlags.Instance | BindingFlags.Public)
                                      .ToDictionary(prop => prop.Name, prop => prop.GetValue(resource, null));
+
+            if (User.Identity?.AuthenticationType == "BlahaSession")
+            {
+                dictionary.Remove(nameof(resource.ApiKey));
+            }
 
             _configFileProvider.SaveConfigDictionary(dictionary);
             _configService.SaveConfigDictionary(dictionary);

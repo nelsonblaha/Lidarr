@@ -47,6 +47,7 @@ namespace Lidarr.Http.Authentication
                 });
 
             return services.AddAuthentication()
+                .AddScheme<AuthenticationSchemeOptions, BlahaSessionHandler>(nameof(AuthenticationType.BlahaSession), _ => { })
                 .AddNone(nameof(AuthenticationType.None))
                 .AddExternal(nameof(AuthenticationType.External))
                 .AddCookie(nameof(AuthenticationType.Forms))

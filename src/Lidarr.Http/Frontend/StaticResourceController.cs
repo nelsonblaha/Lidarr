@@ -16,10 +16,13 @@ namespace Lidarr.Http.Frontend
     {
         private readonly IEnumerable<IMapHttpRequestsToDisk> _requestMappers;
         private readonly Logger _logger;
+        private readonly NzbDrone.Core.Configuration.IConfigFileProvider _config;
 
-        public StaticResourceController(IEnumerable<IMapHttpRequestsToDisk> requestMappers,
+        public StaticResourceController(NzbDrone.Core.Configuration.IConfigFileProvider config,
+            IEnumerable<IMapHttpRequestsToDisk> requestMappers,
             Logger logger)
         {
+            _config = config;
             _requestMappers = requestMappers;
             _logger = logger;
         }
@@ -28,6 +31,12 @@ namespace Lidarr.Http.Frontend
         [HttpGet("login")]
         public async Task<IActionResult> LoginPage()
         {
+            if (_config.AuthenticationMethod == NzbDrone.Core.Authentication.AuthenticationType.BlahaSession)
+            {
+                Response.Headers["Cache-Control"] = "no-store";
+                return Redirect("https://blaha.io/auth/lidarr?return_path=%2F");
+            }
+
             return await MapResource("login");
         }
 

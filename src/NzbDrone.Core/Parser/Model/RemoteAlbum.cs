@@ -30,6 +30,8 @@ namespace NzbDrone.Core.Parser.Model
             return Albums.Any(e => e.ReleaseDate >= DateTime.UtcNow.Date.AddDays(-14));
         }
 
+        public RemoteAlbum CopyForGrab() => (RemoteAlbum)MemberwiseClone();
+
         public override string ToString()
         {
             return Release.Title;

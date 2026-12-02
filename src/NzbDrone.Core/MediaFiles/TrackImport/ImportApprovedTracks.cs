@@ -47,7 +47,10 @@ namespace NzbDrone.Core.MediaFiles.TrackImport
         private readonly IManageCommandQueue _commandQueueManager;
         private readonly Logger _logger;
 
-        public ImportApprovedTracks(IUpgradeMediaFiles trackFileUpgrader,
+        private readonly NzbDrone.Core.Download.OfflineStorageHolds _offlineHolds;
+
+        public ImportApprovedTracks(NzbDrone.Core.Download.OfflineStorageHolds offlineHolds,
+                                    IUpgradeMediaFiles trackFileUpgrader,
                                     IMediaFileService mediaFileService,
                                     IAudioTagService audioTagService,
                                     ITrackService trackService,
@@ -65,6 +68,7 @@ namespace NzbDrone.Core.MediaFiles.TrackImport
                                     IManageCommandQueue commandQueueManager,
                                     Logger logger)
         {
+            _offlineHolds = offlineHolds;
             _trackFileUpgrader = trackFileUpgrader;
             _mediaFileService = mediaFileService;
             _audioTagService = audioTagService;
@@ -86,6 +90,8 @@ namespace NzbDrone.Core.MediaFiles.TrackImport
 
         public List<ImportResult> Import(List<ImportDecision<LocalTrack>> decisions, bool replaceExisting, DownloadClientItem downloadClientItem = null, ImportMode importMode = ImportMode.Auto)
         {
+            using var offlineLease = _offlineHolds.Admit(decisions.Where(d => d.Approved).Select(d => OfflineStorageHolds.Item(d.Item.Album)), importing: true);
+
             var importResults = new List<ImportResult>();
             var allImportedTrackFiles = new List<TrackFile>();
             var allOldTrackFiles = new List<TrackFile>();
